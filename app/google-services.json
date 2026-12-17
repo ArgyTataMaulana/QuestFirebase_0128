@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "993825212805",
+    "project_id": "prak14-3e5d2",
+    "storage_bucket": "prak14-3e5d2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:993825212805:android:7c161f2bbc9c26530fdcec",
+        "android_client_info": {
+          "package_name": "com.argy.pertemuan14"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyApjBY_sXNgO5VVCTjV57r-4jhykGkJ9zM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
