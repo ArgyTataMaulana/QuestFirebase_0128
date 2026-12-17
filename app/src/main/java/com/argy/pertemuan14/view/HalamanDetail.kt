@@ -49,6 +49,9 @@ fun DetailSiswaScreen(
     modifier: Modifier = Modifier,
     viewModel: DetailViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val coroutineScope = rememberCoroutineScope()
+    var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
+
     Scaffold(
         topBar = {
             SiswaTopAppBar(
@@ -79,19 +82,26 @@ fun DetailSiswaScreen(
         },
         modifier = modifier
     ) { innerPadding ->
-        val coroutineScope = rememberCoroutineScope()
         BodyDetailDataSiswa(
             statusUIDetail = viewModel.statusUIDetail,
-            onDelete = {
+            onDeleteClick = { deleteConfirmationRequired = true },
+            retryAction = viewModel::getSatuSiswa,
+            modifier = Modifier
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+        )
+    }
+
+    if (deleteConfirmationRequired) {
+        DeleteConfirmationDialog(
+            onDeleteConfirm = {
+                deleteConfirmationRequired = false
                 coroutineScope.launch {
                     viewModel.hapusSatuSiswa()
                     navigateBack()
                 }
             },
-            retryAction = viewModel::getSatuSiswa,
-            modifier = Modifier
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
+            onDeleteCancel = { deleteConfirmationRequired = false }
         )
     }
 }
@@ -99,7 +109,7 @@ fun DetailSiswaScreen(
 @Composable
 private fun BodyDetailDataSiswa(
     statusUIDetail: StatusUIDetail,
-    onDelete: () -> Unit,
+    onDeleteClick: () -> Unit,
     retryAction: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -107,7 +117,6 @@ private fun BodyDetailDataSiswa(
         modifier = modifier.padding(dimensionResource(id = R.dimen.padding_medium)),
         verticalArrangement = Arrangement.spacedBy(dimensionResource(id = R.dimen.padding_medium))
     ) {
-        var deleteConfirmationRequired by rememberSaveable { mutableStateOf(false) }
         when (statusUIDetail) {
             is StatusUIDetail.Loading -> LoadingScreen()
             is StatusUIDetail.Error -> ErrorScreen(retryAction = retryAction)
@@ -118,7 +127,7 @@ private fun BodyDetailDataSiswa(
                         modifier = Modifier.fillMaxWidth()
                     )
                     OutlinedButton(
-                        onClick = { deleteConfirmationRequired = true },
+                        onClick = onDeleteClick,
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -126,16 +135,6 @@ private fun BodyDetailDataSiswa(
                     }
                 }
             }
-        }
-        if (deleteConfirmationRequired) {
-            DeleteConfirmationDialog(
-                onDeleteConfirm = {
-                    deleteConfirmationRequired = false
-                    onDelete()
-                },
-                onDeleteCancel = { deleteConfirmationRequired = false },
-                modifier = Modifier.padding(dimensionResource(id = R.dimen.padding_medium))
-            )
         }
     }
 }
@@ -203,7 +202,7 @@ private fun DeleteConfirmationDialog(
     modifier: Modifier = Modifier
 ) {
     AlertDialog(
-        onDismissRequest = { /* Do nothing */ },
+        onDismissRequest = onDeleteCancel,
         title = { Text(stringResource(R.string.attention)) },
         text = { Text(stringResource(R.string.tanya)) },
         modifier = modifier,
